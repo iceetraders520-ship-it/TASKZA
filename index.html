@@ -5,25 +5,27 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#081426">
- <link rel="manifest" href="./manifest.json">
+<link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./taskza-icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./taskza-icon-192.png">
-<title>TASKZA — Your time. Your hustle. Your money.</title>
+<title>TASKZA — Work. Earn. Grow.</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#081426;color:#f4f7ff;font-family:Arial,sans-serif}
-header{padding:22px 18px;background:#0c1c33;display:flex;justify-content:space-between;align-items:center}
+header{padding:20px 18px;background:#0c1c33;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
 .logo{font-size:27px;font-weight:900;color:#39a5ff;letter-spacing:1px}
-.tag{font-size:11px;color:#9aabc2;margin-top:4px}
+.tag{font-size:10px;color:#9aabc2;margin-top:4px}
 .avatar{background:#17385c;border-radius:50%;padding:12px}
-main{padding:20px;max-width:650px;margin:auto}
+main{padding:20px;max-width:650px;margin:auto;min-height:75vh}
 h1{font-size:27px;margin-bottom:8px}
 .sub{color:#9aabc2;font-size:14px;line-height:1.5}
 .balance{background:linear-gradient(135deg,#0878d1,#1648a5);padding:22px;border-radius:18px;margin:22px 0}
-.balance small{opacity:.8}
+.balance small{opacity:.85}
 .balance h2{font-size:30px;margin:10px 0}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 button{border:0;border-radius:12px;padding:14px;background:#168cf0;color:white;font-weight:bold;font-size:14px;cursor:pointer}
+button:disabled{opacity:.5}
 .secondary{background:#142b47;color:#dceaff}
 .section{margin-top:28px}
 .section h3{font-size:18px}
@@ -33,73 +35,132 @@ button{border:0;border-radius:12px;padding:14px;background:#168cf0;color:white;f
 .price{color:#50b6ff;font-weight:bold;font-size:18px}
 .task button{margin-top:12px;width:100%}
 input,textarea{width:100%;padding:14px;margin:8px 0;background:#10243e;border:1px solid #294665;border-radius:10px;color:white;font-size:15px}
-nav{position:sticky;bottom:0;background:#0c1c33;display:flex;justify-content:space-around;padding:13px 3px;border-top:1px solid #203b5b}
-nav button{background:none;color:#a9bdd5;padding:8px;font-size:12px}
+input::placeholder,textarea::placeholder{color:#8195ad}
+nav{position:sticky;bottom:0;background:#0c1c33;display:flex;justify-content:space-around;padding:10px 2px;border-top:1px solid #203b5b;z-index:5}
+nav button{background:none;color:#a9bdd5;padding:10px 5px;font-size:11px}
 nav button.active{color:#42aaff}
 .page{display:none}
 .page.active{display:block}
 footer{text-align:center;color:#70849f;font-size:11px;padding:24px}
+.message{font-size:13px;color:#50b6ff;margin:10px 0;line-height:1.5}
+.small{font-size:12px;color:#9aabc2}
+.status{display:inline-block;padding:6px 10px;background:#15385a;border-radius:20px;font-size:11px;color:#66bdff}
+hr{border:0;border-top:1px solid #203b5b;margin:18px 0}
+.authbox{background:#10243e;border:1px solid #203b5b;padding:18px;border-radius:15px;margin-top:18px}
 </style>
 </head>
+
 <body>
+
 <header>
- <div><div class="logo">TASKZA.</div><div class="tag">YOUR TIME. YOUR HUSTLE. YOUR MONEY.</div></div>
+ <div>
+  <div class="logo">TASKZA.</div>
+  <div class="tag">WORK • EARN • GROW</div>
+ </div>
  <div class="avatar">👤</div>
 </header>
 
 <main>
+
 <section id="home" class="page active">
  <h1>Welcome to TASKZA 👋</h1>
  <p class="sub">Your next opportunity could be just around the corner.</p>
+
  <div class="balance">
   <small>YOUR TASKZA WALLET</small>
   <h2>R 0.00</h2>
-  <small>Start completing tasks and earning.</small>
+  <small>Complete tasks and grow your earnings.</small>
  </div>
+
  <div class="actions">
   <button onclick="showPage('browse')">Find tasks</button>
   <button class="secondary" onclick="showPage('post')">+ Post a task</button>
  </div>
+
  <div class="section">
   <h3>How TASKZA works</h3>
-  <div class="task"><h4>📌 Post a task</h4><p>Need help? Describe the job and set your budget.</p></div>
-  <div class="task"><h4>💼 Find work</h4><p>Browse tasks and connect with people who need help.</p></div>
-  <div class="task"><h4>💸 Earn money</h4><p>Complete tasks and get paid.</p></div>
+  <div class="task">
+   <h4>📌 Post a task</h4>
+   <p>Need help? Describe the job and set your budget.</p>
+  </div>
+  <div class="task">
+   <h4>💼 Find work</h4>
+   <p>Browse opportunities and connect with customers.</p>
+  </div>
+  <div class="task">
+   <h4>💸 Earn money</h4>
+   <p>Complete jobs and get paid.</p>
+  </div>
  </div>
 </section>
 
 <section id="browse" class="page">
  <h1>Find tasks</h1>
- <p class="sub">Discover opportunities near you.</p>
- <div id="taskList"></div>
+ <p class="sub">Discover opportunities from the TASKZA community.</p>
+ <button class="secondary" onclick="loadTasks()">↻ Refresh tasks</button>
+ <div id="taskList">
+  <div class="task">Loading tasks...</div>
+ </div>
 </section>
 
 <section id="post" class="page">
  <h1>Post a task</h1>
  <p class="sub">Tell the community what you need help with.</p>
- <input id="taskTitle" placeholder="What needs to be done?">
- <textarea id="taskDescription" rows="4" placeholder="Describe the task..."></textarea>
- <input id="taskLocation" placeholder="Location (e.g. Johannesburg)">
- <input id="taskPrice" type="number" placeholder="Your budget in Rands">
- <button style="width:100%" onclick="postTask()">Publish task</button>
- <p class="sub" id="postMessage"></p>
+
+ <div id="postAuth" class="authbox">
+  <p>Please sign in before posting a task.</p>
+  <button onclick="showPage('profile')">Sign in / Register</button>
+ </div>
+
+ <div id="postForm" style="display:none">
+  <input id="taskTitle" placeholder="What needs to be done?">
+  <textarea id="taskDescription" rows="4" placeholder="Describe the task..."></textarea>
+  <input id="taskLocation" placeholder="Location (e.g. Johannesburg)">
+  <input id="taskPrice" type="number" min="1" step="0.01" placeholder="Your budget in Rands">
+  <button id="publishButton" style="width:100%" onclick="postTask()">Publish task</button>
+  <p class="message" id="postMessage"></p>
+ </div>
 </section>
 
 <section id="activity" class="page">
  <h1>Your activity</h1>
- <p class="sub">Tasks you have posted will appear here.</p>
- <div id="myTasks"></div>
+ <p class="sub">Tasks you have posted.</p>
+ <div id="myTasks">
+  <div class="task">Sign in to view your activity.</div>
+ </div>
 </section>
 
 <section id="profile" class="page">
  <h1>Your profile</h1>
+
  <div class="task">
   <h3>TASKZA Member</h3>
   <p>One account. Two opportunities.</p>
   <p>Post tasks as a customer or complete tasks as a worker.</p>
+  <div class="status" id="accountStatus">Not signed in</div>
+  <p class="small" id="userEmail"></p>
  </div>
- <button onclick="alert('Profile settings coming soon!')">Profile settings</button>
+
+ <div class="authbox" id="authBox">
+  <h3>Join TASKZA</h3>
+  <p class="sub">Create an account or sign in to continue.</p>
+  <input id="email" type="email" autocomplete="email" placeholder="Email address">
+  <input id="password" type="password" autocomplete="current-password" placeholder="Password">
+
+  <button style="width:100%" onclick="signUp()">Create account</button>
+  <button class="secondary" style="width:100%;margin-top:9px" onclick="signIn()">Sign in</button>
+  <p class="message" id="authMessage"></p>
+ </div>
+
+ <div id="signedInBox" style="display:none">
+  <div class="task">
+   <h3>You're part of TASKZA! 🎉</h3>
+   <p>Your account can be used to post tasks and find work.</p>
+   <button class="secondary" style="width:100%" onclick="signOut()">Sign out</button>
+  </div>
+ </div>
 </section>
+
 </main>
 
 <nav>
@@ -112,71 +173,397 @@ footer{text-align:center;color:#70849f;font-size:11px;padding:24px}
 
 <footer>TASKZA © 2026 · Built for opportunity.</footer>
 
-<script>
-let tasks=JSON.parse(localStorage.getItem('taskza_tasks')||'[]');
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-function showPage(id,btn){
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- document.getElementById(id).classList.add('active');
- document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
- if(btn)btn.classList.add('active');
- if(id==='browse')renderTasks();
- if(id==='activity')renderMine();
+<script>
+// =====================================
+// TASKZA SUPABASE CONNECTION
+// =====================================
+
+// Replace these two values with your own.
+const SUPABASE_URL = "PASTE_YOUR_PROJECT_URL_HERE";
+const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+
+let db = null;
+let currentUser = null;
+let tasks = [];
+
+const connected =
+ SUPABASE_URL.startsWith("https://") &&
+ SUPABASE_KEY.startsWith("sb_publishable_");
+
+if (connected && window.supabase) {
+ db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+ );
+} else {
+ console.warn("TASKZA database credentials have not been configured.");
 }
 
-function postTask(){
- const title=document.getElementById('taskTitle').value.trim();
- const description=document.getElementById('taskDescription').value.trim();
- const location=document.getElementById('taskLocation').value.trim();
- const price=Number(document.getElementById('taskPrice').value);
- if(!title||!description||!location||price<=0){
-  document.getElementById('postMessage').textContent='Please complete all fields and enter a valid budget.';
+// =====================================
+// NAVIGATION
+// =====================================
+
+function showPage(id,btn) {
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(btn) btn.classList.add("active");
+
+ if(id==="browse") loadTasks();
+ if(id==="activity") loadMine();
+ if(id==="post") updatePostAccess();
+}
+
+// =====================================
+// ACCOUNT STATUS
+// =====================================
+
+function showAccount() {
+ const signedIn = !!currentUser;
+
+ document.getElementById("accountStatus").textContent =
+  signedIn ? "Account active" : "Not signed in";
+
+ document.getElementById("userEmail").textContent =
+  signedIn ? currentUser.email : "";
+
+ document.getElementById("authBox").style.display =
+  signedIn ? "none" : "block";
+
+ document.getElementById("signedInBox").style.display =
+  signedIn ? "block" : "none";
+
+ updatePostAccess();
+}
+
+function updatePostAccess() {
+ document.getElementById("postAuth").style.display =
+  currentUser ? "none" : "block";
+
+ document.getElementById("postForm").style.display =
+  currentUser ? "block" : "none";
+}
+
+// =====================================
+// REGISTER ACCOUNT
+// =====================================
+
+async function signUp() {
+ if(!db) {
+  alert("Please add your Supabase Project URL and Publishable key first.");
   return;
  }
- tasks.unshift({title,description,location,price,id:Date.now()});
- localStorage.setItem('taskza_tasks',JSON.stringify(tasks));
- document.getElementById('postMessage').textContent='Your task has been published on this device!';
- document.getElementById('taskTitle').value='';
- document.getElementById('taskDescription').value='';
- document.getElementById('taskLocation').value='';
- document.getElementById('taskPrice').value='';
- renderTasks();
+
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ const message = document.getElementById("authMessage");
+
+ if(!email || password.length < 6) {
+  message.textContent = "Enter a valid email and a password of at least 6 characters.";
+  return;
+ }
+
+ message.textContent = "Creating your account...";
+
+ const {data,error} = await db.auth.signUp({
+  email,
+  password
+ });
+
+ if(error) {
+  message.textContent = error.message;
+  return;
+ }
+
+ if(data.session) {
+  currentUser = data.user;
+  showAccount();
+  message.textContent = "Welcome to TASKZA!";
+ } else {
+  message.textContent = "Account created. Check your email for the confirmation link, then sign in.";
+ }
 }
 
-function renderTasks(){
- const list=document.getElementById('taskList');
- list.innerHTML=tasks.length?'':'<div class="task">No tasks posted yet. Be the first to post one!</div>';
- tasks.forEach(t=>{
-  const card=document.createElement('div');
-  card.className='task';
-  const title=document.createElement('h4');title.textContent=t.title;
-  const desc=document.createElement('p');desc.textContent=t.description;
-  const loc=document.createElement('p');loc.textContent='📍 '+t.location;
-  const price=document.createElement('div');price.className='price';price.textContent='R '+Number(t.price).toFixed(2);
-  const btn=document.createElement('button');btn.textContent='Interested';btn.onclick=()=>alert('TaskZA connection feature coming soon!');
-  card.append(title,desc,loc,price,btn);list.appendChild(card);
+// =====================================
+// SIGN IN
+// =====================================
+
+async function signIn() {
+ if(!db) {
+  alert("Please add your Supabase credentials first.");
+  return;
+ }
+
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+ const message = document.getElementById("authMessage");
+
+ message.textContent = "Signing in...";
+
+ const {data,error} = await db.auth.signInWithPassword({
+  email,
+  password
+ });
+
+ if(error) {
+  message.textContent = error.message;
+  return;
+ }
+
+ currentUser = data.user;
+ showAccount();
+ message.textContent = "Welcome back!";
+ await loadTasks();
+ await loadMine();
+}
+
+// =====================================
+// SIGN OUT
+// =====================================
+
+async function signOut() {
+ if(!db) return;
+
+ const {error} = await db.auth.signOut();
+
+ if(error) {
+  alert(error.message);
+  return;
+ }
+
+ currentUser = null;
+ tasks = [];
+ showAccount();
+ document.getElementById("myTasks").textContent =
+  "Sign in to view your activity.";
+ document.getElementById("taskList").textContent =
+  "Refresh to load available tasks.";
+ showPage("home",document.querySelector("nav button"));
+}
+
+// =====================================
+// LOAD SHARED TASKS
+// =====================================
+
+async function loadTasks() {
+ const list = document.getElementById("taskList");
+
+ if(!db) {
+  list.textContent = "Database connection is not configured yet.";
+  return;
+ }
+
+ list.textContent = "Loading available tasks...";
+
+ const {data,error} = await db
+  .from("tasks")
+  .select("*")
+  .eq("status","open")
+  .order("created_at",{ascending:false});
+
+ if(error) {
+  list.textContent = "Could not load tasks: " + error.message;
+  return;
+ }
+
+ tasks = data || [];
+ list.innerHTML = "";
+
+ if(!tasks.length) {
+  list.innerHTML = '<div class="task">No tasks posted yet. Be the first!</div>';
+  return;
+ }
+
+ tasks.forEach(t => {
+  const card = document.createElement("div");
+  card.className = "task";
+
+  const title = document.createElement("h4");
+  title.textContent = t.title;
+
+  const desc = document.createElement("p");
+  desc.textContent = t.description || "";
+
+  const loc = document.createElement("p");
+  loc.textContent = "📍 " + t.location;
+
+  const price = document.createElement("div");
+  price.className = "price";
+  price.textContent = "R " + Number(t.budget).toFixed(2);
+
+  const status = document.createElement("div");
+  status.className = "status";
+  status.textContent = "Open task";
+
+  const btn = document.createElement("button");
+  btn.textContent = "Interested";
+  btn.onclick = () => {
+   if(!currentUser) {
+    alert("Please sign in to express interest.");
+    showPage("profile");
+   } else if(t.created_by === currentUser.id) {
+    alert("This is your own task.");
+   } else {
+    alert("Task interest and worker applications are coming next!");
+   }
+  };
+
+  card.append(title,desc,loc,price,status,btn);
+  list.appendChild(card);
  });
 }
 
-function renderMine(){
- const list=document.getElementById('myTasks');
- list.innerHTML=tasks.length?'':'<div class="task">You have not posted any tasks yet.</div>';
- tasks.forEach(t=>{
-  const card=document.createElement('div');card.className='task';
-  const title=document.createElement('h4');title.textContent=t.title;
-  const price=document.createElement('p');price.className='price';price.textContent='R '+Number(t.price).toFixed(2);
-  card.append(title,price);list.appendChild(card);
+// =====================================
+// POST TASK ONLINE
+// =====================================
+
+async function postTask() {
+ if(!db || !currentUser) {
+  alert("Please sign in first.");
+  return;
+ }
+
+ const title = document.getElementById("taskTitle").value.trim();
+ const description = document.getElementById("taskDescription").value.trim();
+ const location = document.getElementById("taskLocation").value.trim();
+ const budget = Number(document.getElementById("taskPrice").value);
+
+ const message = document.getElementById("postMessage");
+ const button = document.getElementById("publishButton");
+
+ if(!title || !description || !location || !Number.isFinite(budget) || budget<=0) {
+  message.textContent = "Please complete all fields and enter a valid budget.";
+  return;
+ }
+
+ button.disabled = true;
+ button.textContent = "Publishing...";
+
+ const {data,error} = await db
+  .from("tasks")
+  .insert({
+   title,
+   description,
+   location,
+   budget,
+   status:"open",
+   created_by:currentUser.id
+  })
+  .select()
+  .single();
+
+ button.disabled = false;
+ button.textContent = "Publish task";
+
+ if(error) {
+  message.textContent = "Could not publish task: " + error.message;
+  return;
+ }
+
+ message.textContent = "Success! Your task is now online.";
+
+ document.getElementById("taskTitle").value = "";
+ document.getElementById("taskDescription").value = "";
+ document.getElementById("taskLocation").value = "";
+ document.getElementById("taskPrice").value = "";
+
+ await loadTasks();
+ await loadMine();
+}
+
+// =====================================
+// MY TASKS
+// =====================================
+
+async function loadMine() {
+ const list = document.getElementById("myTasks");
+
+ if(!db || !currentUser) {
+  list.textContent = "Please sign in to view your posted tasks.";
+  return;
+ }
+
+ list.textContent = "Loading your tasks...";
+
+ const {data,error} = await db
+  .from("tasks")
+  .select("*")
+  .eq("created_by",currentUser.id)
+  .order("created_at",{ascending:false});
+
+ if(error) {
+  list.textContent = "Could not load your tasks: " + error.message;
+  return;
+ }
+
+ list.innerHTML = "";
+
+ if(!data || !data.length) {
+  list.innerHTML = '<div class="task">You have not posted any tasks yet.</div>';
+  return;
+ }
+
+ data.forEach(t => {
+  const card = document.createElement("div");
+  card.className = "task";
+
+  const title = document.createElement("h4");
+  title.textContent = t.title;
+
+  const price = document.createElement("p");
+  price.className = "price";
+  price.textContent = "R " + Number(t.budget).toFixed(2);
+
+  const location = document.createElement("p");
+  location.textContent = "📍 " + t.location;
+
+  const status = document.createElement("div");
+  status.className = "status";
+  status.textContent = t.status;
+
+  card.append(title,location,price,status);
+  list.appendChild(card);
  });
 }
-renderTasks();
+
+// =====================================
+// START APP
+// =====================================
+
+async function startApp() {
+ if(!db) {
+  showAccount();
+  return;
+ }
+
+ const {data} = await db.auth.getSession();
+ currentUser = data.session ? data.session.user : null;
+
+ showAccount();
+ await loadTasks();
+ await loadMine();
+
+ db.auth.onAuthStateChange((_event,session) => {
+  currentUser = session ? session.user : null;
+  showAccount();
+ });
+}
+
+startApp();
 </script>
+
 <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .catch(error => console.log("Offline setup:", error));
-  });
+if("serviceWorker" in navigator) {
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js")
+   .catch(error=>console.log("Offline setup:",error));
+ });
 }
 </script>
+
 </body>
 </html>
