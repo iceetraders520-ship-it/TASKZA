@@ -514,7 +514,261 @@ async function postTask() {
 // MY TASKS
 // =====================================
 
+
 async function loadMine() {
+ const list = document.getElementById("myTasks");
+
+ if(!db || !currentUser) {
+  list.textContent = "Please sign in.";
+  return;
+ }
+
+ list.textContent = "Loading your tasks...";
+
+ const {data,error} = await db
+  .from("tasks")
+  .select("*")
+  .eq("created_by",currentUser.id)
+  .order("created_at",{ascending:false});
+
+ if(error) {
+  list.textContent = "Could not load tasks: " + error.message;
+  return;
+ }
+
+ list.innerHTML = "";
+
+ if(!data || !data.length) {
+  list.textContent = "You have not posted any tasks yet.";
+  return;
+ }
+
+ for(const t of data) {
+  const card = document.createElement("div");
+  card.className = "task";
+
+  const title = document.createElement("h4");
+  title.textContent = t.title;
+
+  const location = document.createElement("p");
+  location.textContent = "📍 " + t.location;
+
+  const price = document.createElement("p");
+  price.className = "price";
+  price.textContent = "R " + Number(t.budget).toFixed(2);
+
+  const status = document.createElement("span");
+  status.className = "status";
+  status.textContent = t.status;
+
+  const heading = document.createElement("h4");
+  heading.style.marginTop = "20px";
+  heading.textContent = "Worker applications";
+
+  card.append(title,location,price,status,heading);
+
+  const {data:apps,error:appError} = await db
+   .from("task_applications")
+   .select("id,message,status,created_at")
+   .eq("task_id",t.id)
+   .order("created_at",{ascending:false});
+
+  if(appError) {
+   const errorText = document.createElement("p");
+   errorText.textContent = "Could not load applications: " + appError.message;
+   card.appendChild(errorText);
+  } else if(!apps || !apps.length) {
+   const empty = document.createElement("p");
+   empty.textContent = "No workers have applied yet.";
+   card.appendChild(empty);
+  } else {
+   apps.forEach(a => {
+    const applicant = document.createElement("div");
+    applicant.className = "task";
+
+    const message = document.createElement("p");
+    message.textContent = "Worker message: " + a.message;
+
+    const badge = document.createElement("span");
+    badge.className = "status";
+    badge.textContent = "Status: " + a.status;
+
+    applicant.append(message,badge);
+
+    if(a.status === "pending") {
+     const accept = document.createElement("button");
+     accept.textContent = "✓ Accept worker";
+     accept.onclick = () => updateApplication(a.id,"accepted");
+
+     const reject = document.createElement("button");
+     reject.textContent = "✕ Reject";
+     reject.className = "secondary";
+     reject.style.marginTop = "8px";
+     reject.onclick = () => updateApplication(a.id,"rejected");
+
+     applicant.append(accept,reject);
+    }
+
+    card.appendChild(applicant);
+   });
+  }
+
+  list.appendChild(card);
+ }
+}
+
+async function updateApplication(id,newStatus) {
+ if(!currentUser || !db) return;
+
+ const confirmed = confirm(
+  newStatus === "accepted"
+   ? "Accept this worker's application?"
+   : "Reject this worker's application?"
+ );
+
+ if(!confirmed) return;
+
+ const {error} = await db
+  .from("task_applications")
+  .update({status:newStatus})
+  .eq("id",id);
+
+ if(error) {
+  alert("Could not update application: " + error.message);
+  return;
+ }
+
+ alert("Application updated successfully!");
+ await loadMine();
+}
+
+async function loadMine() {
+ const list = document.getElementById("myTasks");
+
+ if(!db || !currentUser) {
+  list.textContent = "Please sign in.";
+  return;
+ }
+
+ list.textContent = "Loading your tasks...";
+
+ const {data,error} = await db
+  .from("tasks")
+  .select("*")
+  .eq("created_by",currentUser.id)
+  .order("created_at",{ascending:false});
+
+ if(error) {
+  list.textContent = "Could not load tasks: " + error.message;
+  return;
+ }
+
+ list.innerHTML = "";
+
+ if(!data || !data.length) {
+  list.textContent = "You have not posted any tasks yet.";
+  return;
+ }
+
+ for(const t of data) {
+  const card = document.createElement("div");
+  card.className = "task";
+
+  const title = document.createElement("h4");
+  title.textContent = t.title;
+
+  const location = document.createElement("p");
+  location.textContent = "📍 " + t.location;
+
+  const price = document.createElement("p");
+  price.className = "price";
+  price.textContent = "R " + Number(t.budget).toFixed(2);
+
+  const status = document.createElement("span");
+  status.className = "status";
+  status.textContent = t.status;
+
+  const heading = document.createElement("h4");
+  heading.style.marginTop = "20px";
+  heading.textContent = "Worker applications";
+
+  card.append(title,location,price,status,heading);
+
+  const {data:apps,error:appError} = await db
+   .from("task_applications")
+   .select("id,message,status,created_at")
+   .eq("task_id",t.id)
+   .order("created_at",{ascending:false});
+
+  if(appError) {
+   const errorText = document.createElement("p");
+   errorText.textContent = "Could not load applications: " + appError.message;
+   card.appendChild(errorText);
+  } else if(!apps || !apps.length) {
+   const empty = document.createElement("p");
+   empty.textContent = "No workers have applied yet.";
+   card.appendChild(empty);
+  } else {
+   apps.forEach(a => {
+    const applicant = document.createElement("div");
+    applicant.className = "task";
+
+    const message = document.createElement("p");
+    message.textContent = "Worker message: " + a.message;
+
+    const badge = document.createElement("span");
+    badge.className = "status";
+    badge.textContent = "Status: " + a.status;
+
+    applicant.append(message,badge);
+
+    if(a.status === "pending") {
+     const accept = document.createElement("button");
+     accept.textContent = "✓ Accept worker";
+     accept.onclick = () => updateApplication(a.id,"accepted");
+
+     const reject = document.createElement("button");
+     reject.textContent = "✕ Reject";
+     reject.className = "secondary";
+     reject.style.marginTop = "8px";
+     reject.onclick = () => updateApplication(a.id,"rejected");
+
+     applicant.append(accept,reject);
+    }
+
+    card.appendChild(applicant);
+   });
+  }
+
+  list.appendChild(card);
+ }
+}
+
+async function updateApplication(id,newStatus) {
+ if(!currentUser || !db) return;
+
+ const confirmed = confirm(
+  newStatus === "accepted"
+   ? "Accept this worker's application?"
+   : "Reject this worker's application?"
+ );
+
+ if(!confirmed) return;
+
+ const {error} = await db
+  .from("task_applications")
+  .update({status:newStatus})
+  .eq("id",id);
+
+ if(error) {
+  alert("Could not update application: " + error.message);
+  return;
+ }
+
+ alert("Application updated successfully!");
+ await loadMine();
+}
+
  const list = document.getElementById("myTasks");
 
  if(!db || !currentUser) {
