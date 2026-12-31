@@ -141,7 +141,42 @@ hr{border:0;border-top:1px solid #203b5b;margin:18px 0}
   <p class="small" id="userEmail"></p>
  </div>
 
- <div class="authbox" id="authBox">
+ 
+<section id="profile" class="page">
+  <h1>Your profile 👤</h1>
+
+  <div class="task">
+    <h3>TASKZA Member</h3>
+    <p>One account. Two opportunities.</p>
+    <div class="status">Join the TASKZA community</div>
+  </div>
+
+  <div class="authbox">
+    <h3>Join TASKZA</h3>
+    <p class="sub">Create your account or sign in.</p>
+
+    <input id="email" type="email"
+      placeholder="Email address"
+      autocomplete="email">
+
+    <input id="password" type="password"
+      placeholder="Password"
+      autocomplete="current-password">
+
+    <button style="width:100%" onclick="signUp()">
+      Create account
+    </button>
+
+    <button class="secondary"
+      style="width:100%;margin-top:10px"
+      onclick="signIn()">
+      Sign in
+    </button>
+
+    <p class="message" id="authMessage"></p>
+  </div>
+</section>
+
   <h3>Join TASKZA</h3>
   <p class="sub">Create an account or sign in to continue.</p>
   <input id="email" type="email" autocomplete="email" placeholder="Email address">
